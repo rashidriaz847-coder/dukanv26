@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dukaan AI Bot — Deployment Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=JetBrains+Mono:wght@400;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0B1E6D;
+  --orange: #FF6A00;
+  --green: #27ae60;
+  --red: #e74c3c;
+  --bg: #EEF2FF;
+  --card: #fff;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Noto Nastaliq Urdu', serif; background: var(--bg); direction: rtl; padding: 16px; color: #333; }
+
+.hero {
+  background: linear-gradient(135deg, var(--navy) 0%, #162e8a 60%, var(--orange) 100%);
+  border-radius: 20px;
+  padding: 28px 24px;
+  color: #fff;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.hero h1 { font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 800; direction: ltr; }
+.hero p { font-size: 13px; opacity: .8; margin-top: 6px; }
+
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 16px rgba(11,30,109,.08);
+  border: 1px solid #e8edff;
+}
+.step-num {
+  background: var(--navy);
+  color: #fff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 10px;
+  flex-shrink: 0;
+}
+.step-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.step-title { font-size: 15px; font-weight: 700; color: var(--navy); }
+.step-sub { font-size: 11px; color: #888; margin-top: 2px; }
+
+.code-block {
+  background: #0d1117;
+  color: #58a6ff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  direction: ltr;
+  text-align: left;
+  overflow-x: auto;
+  line-height: 1.8;
+  margin: 10px 0;
+}
+.code-block .comment { color: #6e7681; }
+.code-block .highlight { color: #FF6A00; font-weight: 700; }
+.code-block .string { color: #a5d6ff; }
+
+.file-list { margin: 12px 0; }
+.file-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  margin-bottom: 6px;
+  gap: 8px;
+  direction: ltr;
+}
+.file-item.existing { background: #e8f5e9; border-right: 3px solid var(--green); }
+.file-item.new { background: #fff3e0; border-right: 3px solid var(--orange); }
+.file-item.config { background: #e3f2fd; border-right: 3px solid #2196f3; }
+.file-icon { font-size: 16px; }
+.file-name { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #333; }
+.file-desc { color: #888; font-size: 10px; margin-right: auto; }
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: 'Poppins', sans-serif;
+}
+.b-new { background: #fff3e0; color: #e65100; }
+.b-existing { background: #e8f5e9; color: #2e7d32; }
+.b-important { background: #fde8e8; color: #c62828; }
+
+.table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 10px 0; }
+.table th { background: #f0f4ff; padding: 8px 10px; text-align: right; color: #555; font-size: 11px; border-bottom: 2px solid #e8edff; }
+.table td { padding: 8px 10px; border-bottom: 1px solid #f5f5f5; }
+.table tr:last-child td { border: none; }
+
+.alert {
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 12px;
+  margin: 10px 0;
+  border-right: 4px solid;
+}
+.alert-warn { background: #fff8e1; border-color: #f59e0b; color: #92400e; }
+.alert-info { background: #eff6ff; border-color: #3b82f6; color: #1e40af; }
+.alert-success { background: #f0fdf4; border-color: var(--green); color: #166534; }
+.alert-danger { background: #fef2f2; border-color: var(--red); color: #991b1b; }
+
+.checklist { list-style: none; }
+.checklist li {
+  padding: 8px 0;
+  border-bottom: 1px solid #f5f5f5;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.checklist li:last-child { border: none; }
+.check-icon { font-size: 16px; }
+
+.scale-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0;
+}
+.scale-card {
+  background: #f7f8fa;
+  border-radius: 10px;
+  padding: 12px 8px;
+  text-align: center;
+  border: 1px solid #e8edff;
+}
+.scale-val { font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 800; color: var(--navy); }
+.scale-label { font-size: 10px; color: #888; margin-top: 2px; }
+.scale-cost { font-size: 11px; font-weight: 700; color: var(--orange); margin-top: 4px; }
+
+@media(max-width: 500px) {
+  .scale-row { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🏪 Dukaan AI Bot</h1>
+  <p>SaaS Deployment & Architecture Guide — 1M Users Scale</p>
+  <p style="font-size:10px;opacity:.6;margin-top:4px;font-family:monospace;direction:ltr">Madni Digital Skills | Gujrat</p>
+</div>
+
+<!-- FILE STRUCTURE -->
+<div class="card">
+  <div class="step-header">
+    <div class="step-num">1</div>
+    <div>
+      <div class="step-title">📁 Final File Structure</div>
+      <div class="step-sub">Netlify pe in files upload karni hain</div>
+    </div>
+  </div>
+
+  <div class="file-list">
+    <div class="file-item existing"><span class="file-icon">📱</span><span class="file-name">index.html</span><span class="file-desc">Customer App (peak_hours_feature.html rename)</span><span class="badge b-existing">Existing</span></div>
+    <div class="file-item existing"><span class="file-icon">💰</span><span class="file-name">plans.html</span><span class="file-desc">Pricing page</span><span class="badge b-existing">Existing</span></div>
+    <div class="file-item existing"><span class="file-icon">🔑</span><span class="file-name">admin.html</span><span class="file-desc">Admin panel (dokan_bot_admin.html rename)</span><span class="badge b-existing">Existing</span></div>
+    <div class="file-item new"><span class="file-icon">☁️</span><span class="file-name">sync-module.js</span><span class="file-desc">Supabase sync engine — NEW</span><span class="badge b-new">New</span></div>
+    <div class="file-item config"><span class="file-icon">🗄️</span><span class="file-name">supabase_schema.sql</span><span class="file-desc">Database setup (ek baar run)</span><span class="badge b-new">New</span></div>
+    <div class="file-item existing"><span class="file-icon">⚙️</span><span class="file-name">sw.js</span><span class="file-desc">Service worker</span><span class="badge b-existing">Existing</span></div>
+    <div class="file-item existing"><span class="file-icon">📋</span><span class="file-name">manifest.json</span><span class="file-desc">PWA config</span><span class="badge b-existing">Existing</span></div>
+    <div class="file-item existing"><span class="file-icon">🖼️</span><span class="file-name">icon-192.png / icon-512.png</span><span class="file-desc">App icons</span><span class="badge b-existing">Existing</span></div>
+    <div class="file-item config"><span class="file-icon">🔧</span><span class="file-name">_headers / _redirects</span><span class="file-desc">Netlify config</span><span class="badge b-existing">Existing</span></div>
+  </div>
+</div>
+
+<!-- SUPABASE SETUP -->
+<div class="card">
+  <div class="step-header">
+    <div class="step-num">2</div>
+    <div>
+      <div class="step-title">🗄️ Supabase Setup</div>
+      <div class="step-sub">Database aur backend sirf ek baar setup</div>
+    </div>
+  </div>
+
+  <ul class="checklist">
+    <li><span class="check-icon">1️⃣</span> supabase.com pe jaao → New Project banao (free)</li>
+    <li><span class="check-icon">2️⃣</span> SQL Editor → supabase_schema.sql ka sara content paste karo → Run</li>
+    <li><span class="check-icon">3️⃣</span> Settings → API → 2 keys copy karo:</li>
+  </ul>
+
+  <div class="code-block">
+<span class="comment">// Project URL</span>
+<span class="highlight">SUPABASE_URL</span> = <span class="string">"https://XXXXXXXX.supabase.co"</span>
+
+<span class="comment">// anon/public key (customers ke liye safe)</span>
+<span class="highlight">SUPABASE_ANON</span> = <span class="string">"eyJhbGciOiJIUzI1NiIs..."</span>
+
+<span class="comment">// service_role key (sirf admin ke liye — SECRET!)</span>
+<span class="highlight">SUPABASE_SERVICE</span> = <span class="string">"eyJhbGciOiJIUzI1NiIs..."</span></div>
+
+  <div class="alert alert-danger">
+    ⚠️ <strong>Service Role Key kabhi bhi public na karo!</strong> Yeh key saara database access de deti hai. Sirf admin.html mein use karo aur site password protect karo.
+  </div>
+</div>
+
+<!-- CONFIG UPDATE -->
+<div class="card">
+  <div class="step-header">
+    <div class="step-num">3</div>
+    <div>
+      <div class="step-title">⚙️ Config Update Karein</div>
+      <div class="step-sub">3 files mein sirf yeh lines badlein</div>
+    </div>
+  </div>
+
+  <p style="font-size:12px;color:#555;margin-bottom:10px"><strong>sync-module.js</strong> (top pe):</p>
+  <div class="code-block" style="direction:ltr">
+window.DUKAAN_CONFIG = {
+  <span class="highlight">SUPABASE_URL:</span>  <span class="string">'https://XXXX.supabase.co'</span>,
+  <span class="highlight">SUPABASE_ANON:</span> <span class="string">'eyJ...'</span>,
+  APP_VERSION:   <span class="string">'v10'</span>
+};</div>
+
+  <p style="font-size:12px;color:#555;margin:10px 0"><strong>index.html</strong> (peak_hours_feature.html) mein <head> tag ke baad:</p>
+  <div class="code-block" style="direction:ltr">
+<span class="comment">&lt;!-- Supabase Sync — head mein add karo --&gt;</span>
+<span class="highlight">&lt;script src="sync-module.js"&gt;&lt;/script&gt;</span>
+
+<span class="comment">&lt;!-- App ready hone ka event listen karo --&gt;</span>
+&lt;script&gt;
+window.addEventListener(<span class="string">'dukaan:ready'</span>, (e) =&gt; {
+  console.log(<span class="string">'✅ License active:'</span>, e.detail.key);
+  <span class="comment">// Yahan apna existing init code chalao</span>
+});
+&lt;/script&gt;</div>
+
+  <p style="font-size:12px;color:#555;margin:10px 0"><strong>admin.html</strong> top pe ~line 8:</p>
+  <div class="code-block" style="direction:ltr">
+const <span class="highlight">SUPABASE_URL</span>     = <span class="string">'https://XXXX.supabase.co'</span>;
+const <span class="highlight">SUPABASE_ANON</span>    = <span class="string">'eyJ...'</span>;     <span class="comment">// anon key</span>
+const <span class="highlight">SUPABASE_SERVICE</span> = <span class="string">'eyJ...'</span>;     <span class="comment">// service key</span>
+const <span class="highlight">ADMIN_PASSWORD</span>   = <span class="string">'apna_password'</span>; <span class="comment">// ← ZAROOR BADLO</span></div>
+</div>
+
+<!-- NETLIFY DEPLOY -->
+<div class="card">
+  <div class="step-header">
+    <div class="step-num">4</div>
+    <div>
+      <div class="step-title">🚀 Netlify Deploy</div>
+      <div class="step-sub">5 minute mein live</div>
+    </div>
+  </div>
+
+  <ul class="checklist">
+    <li><span class="check-icon">📁</span> Sari files ek folder mein rakho</li>
+    <li><span class="check-icon">🌐</span> netlify.com → New Site → <strong>folder drag karo</strong></li>
+    <li><span class="check-icon">✅</span> _headers aur _redirects auto-detect hote hain</li>
+    <li><span class="check-icon">🔗</span> URL milega: <code style="font-family:monospace;background:#f0f4ff;padding:2px 6px;border-radius:4px;font-size:11px">yoursite.netlify.app</code></li>
+    <li><span class="check-icon">🔑</span> Admin: <code style="font-family:monospace;background:#f0f4ff;padding:2px 6px;border-radius:4px;font-size:11px">yoursite.netlify.app/admin.html</code></li>
+  </ul>
+
+  <div class="alert alert-success">
+    ✅ <strong>Bas! App live hai.</strong> Admin panel mein license banao → customer ko WhatsApp karo → customer activate kare → data Supabase sync hoga!
+  </div>
+</div>
+
+<!-- SCALE -->
+<div class="card">
+  <div class="step-header">
+    <div class="step-num">5</div>
+    <div>
+      <div class="step-title">📈 Scale Plan (1M Users)</div>
+      <div class="step-sub">Koi code change nahi — sirf plan upgrade</div>
+    </div>
+  </div>
+
+  <div class="scale-row">
+    <div class="scale-card">
+      <div class="scale-val">50K</div>
+      <div class="scale-label">Users</div>
+      <div class="scale-cost">Free</div>
+    </div>
+    <div class="scale-card">
+      <div class="scale-val">500K</div>
+      <div class="scale-label">Users</div>
+      <div class="scale-cost">$25/mo</div>
+    </div>
+    <div class="scale-card">
+      <div class="scale-val">1M</div>
+      <div class="scale-label">Users</div>
+      <div class="scale-cost">~$100/mo</div>
+    </div>
+    <div class="scale-card">
+      <div class="scale-val">∞</div>
+      <div class="scale-label">Scale</div>
+      <div class="scale-cost">Enterprise</div>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    💡 Netlify bhi free plan pe <strong>1M requests/month</strong> deta hai. Start karo free, jab 10K+ customers hoon tab upgrade karo.
+  </div>
+</div>
+
+<!-- DATA SYNC TABLE -->
+<div class="card">
+  <div class="step-header">
+    <div class="step-num">6</div>
+    <div>
+      <div class="step-title">🔄 Data Flow — Kya Kahan Sync Hota Hai</div>
+      <div class="step-sub">Realtime multi-device sync</div>
+    </div>
+  </div>
+
+  <table class="table">
+    <thead>
+      <tr><th>Data Type</th><th>Supabase Table</th><th>Realtime</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>📦 Inventory / Stock</td><td>tenant_data (type: inventory)</td><td>✅ Foran</td></tr>
+      <tr><td>📖 Khata / Ledger</td><td>tenant_data (type: khata)</td><td>✅ Foran</td></tr>
+      <tr><td>🧾 Bills / Sales</td><td>tenant_data (type: sale)</td><td>✅ Foran</td></tr>
+      <tr><td>👤 Customers</td><td>tenant_data (type: customer)</td><td>✅ Foran</td></tr>
+      <tr><td>💸 Expenses</td><td>tenant_data (type: expense)</td><td>✅ Foran</td></tr>
+      <tr><td>👩‍💼 Staff / Payslip</td><td>tenant_data (type: staff)</td><td>✅ Foran</td></tr>
+      <tr><td>⚙️ Settings</td><td>tenant_data (type: setting)</td><td>✅ Foran</td></tr>
+      <tr><td>🔑 Licenses</td><td>licenses</td><td>✅ Live Status</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div style="text-align:center;padding:20px;font-size:11px;color:#aaa">
+  Dukaan AI Bot — Madni Digital Skills, Gujrat<br>
+  Architecture for 1M Users | Supabase + Netlify + PWA
+</div>
+
+</body>
+</html>
